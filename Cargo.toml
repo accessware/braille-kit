@@ -1,7 +1,7 @@
 [package]
 name = "braille-kit"
 version = "0.1.0"
-description = "liblouis tables, braille ASCII, and the reading of BRF, PEF, BES and BARD braille files, without a braille translator."
+description = "liblouis tables, braille ASCII, and the reading of BRF, PEF, BES, and BARD braille files, without a braille translator."
 edition = "2024"
 rust-version = "1.94"
 license = "MIT"

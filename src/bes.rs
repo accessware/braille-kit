@@ -171,7 +171,7 @@ fn indent_of(content: &str) -> usize {
 
 /// Whether a line the file ends goes on in the next one all the same, as a contents entry or a list item too long for its line does when each line was ended by hand: the next line is set further in than the entry's first, and its first word wouldn't have fitted on this one.
 fn hangs(content: &str, indent: usize, first_indent: usize, next: &str, width: usize) -> bool {
-	// the closing marks a sentence can end with, after its full stop, question or exclamation mark
+	// the closing marks a sentence can end with, after its full stop, question, or exclamation mark
 	const CLOSINGS: [char; 2] = ['\u{2824}', '\u{2834}'];
 	const ENDINGS: [char; 3] = ['\u{2832}', '\u{2816}', '\u{2822}'];
 	let content = content.trim_end_matches(BLANK);

@@ -175,7 +175,7 @@ const NATIONAL: &[NationalAscii] = &[
 	NationalAscii { name: "SV_SE_CX", languages: &["sv"], code_page: CodePage::Windows1252, cells: " a,b.k;l^cif/msp'e:h*o!r~djgäntq_å?ê-u(v@îöë§xèç\"û+ü)z=à|ôwï#yùé" },
 	// Norwegian, Braillo 047
 	NationalAscii { name: "BRAILLO_6DOT_047_01", languages: &["no", "nb", "nn"], code_page: CodePage::Windows1252, cells: " A,B.K;L`CIF/MSP'E:H@O!RaDJG[NTQ*]?r-U\"Vqm\\h&Xli_e%u$Z=k|dWg#Ynj" },
-	// North American, which Slovak, Czech and Hungarian files are written in although their tables define the same characters as other cells, and Spanish ones from ONCE, as NLS lends them
+	// North American, which Slovak, Czech, and Hungarian files are written in although their tables define the same characters as other cells, and Spanish ones from ONCE, as NLS lends them
 	NationalAscii { name: "NABCC", languages: &["sk", "cs", "hu", "es"], code_page: CodePage::Windows1252, cells: " A1B'K2L@CIF/MSP\"E3H9O6R^DJG>NTQ,*5<-U8V.%[$+X!&;:4\\0Z7(_?W]#Y)=" },
 ];
 
@@ -239,7 +239,7 @@ impl NationalAscii {
 		}
 	}
 
-	/// The cell each character stands for. A letter the table writes in one case stands for the same cell in the other, as files are written in either, but Norwegian's capitals and small letters are different cells. A NUL, a tab or a vertical tab is the blank cell, as in a liblouis table's own braille ASCII, so that a stray one is not a character left unread.
+	/// The cell each character stands for. A letter the table writes in one case stands for the same cell in the other, as files are written in either, but Norwegian's capitals and small letters are different cells. A NUL, a tab, or a vertical tab is the blank cell, as in a liblouis table's own braille ASCII, so that a stray one is not a character left unread.
 	#[must_use]
 	pub fn braille_ascii(&self) -> BrailleAscii {
 		let mut cells = HashMap::new();

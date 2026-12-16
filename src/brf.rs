@@ -51,7 +51,7 @@ const SAMPLE_CELLS: usize = 6000;
 
 /// Reads a BRF in the braille ASCII it was most likely written in.
 ///
-/// Countries don't all write braille ASCII one way. DAISY Pipeline, for one, writes Norwegian, Swedish, Danish, Spanish and Italian files with other tables than the one liblouis displays braille with. So a file is read with `braille_ascii`, usually the one of the table it is back-translated with (see [`crate::Tables::braille_ascii`]), and with each [`NationalAscii`] of `language`, a primary language subtag such as `no`. The likeliest wins, and `braille_ascii` wins when none is likelier.
+/// Countries don't all write braille ASCII one way. DAISY Pipeline, for one, writes Norwegian, Swedish, Danish, Spanish, and Italian files with other tables than the one liblouis displays braille with. So a file is read with `braille_ascii`, usually the one of the table it is back-translated with (see [`crate::Tables::braille_ascii`]), and with each [`NationalAscii`] of `language`, a primary language subtag such as `no`. The likeliest wins, and `braille_ascii` wins when none is likelier.
 ///
 /// A reading is likelier when it leaves fewer characters unread, then fewer characters outside ASCII that aren't letters, which a file read in the wrong code page is full of. Then a sample of each reading is back-translated with `back_translate`, which takes a paragraph of Unicode braille and gives its print, and the reading with more words that read as words wins.
 #[must_use]

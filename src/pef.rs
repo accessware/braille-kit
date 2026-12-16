@@ -1,4 +1,4 @@
-//! The Portable Embosser Format (PEF), from the DAISY Consortium: volumes, sections, pages and rows of Unicode braille, with Dublin Core metadata.
+//! The Portable Embosser Format (PEF), from the DAISY Consortium: volumes, sections, pages, and rows of Unicode braille, with Dublin Core metadata.
 
 use roxmltree::{Document, Node, ParsingOptions};
 
@@ -98,7 +98,7 @@ impl Pef {
 		Ok(Self { metadata, volumes })
 	}
 
-	/// The text of the first Dublin Core element named `name`, such as `title`, `creator` or `language`.
+	/// The text of the first Dublin Core element named `name`, such as `title`, `creator`, or `language`.
 	#[must_use]
 	pub fn dublin_core(&self, name: &str) -> Option<&str> {
 		self.metadata.iter().find(|(known, _)| known == name).map(|(_, value)| value.as_str())

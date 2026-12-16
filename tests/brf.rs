@@ -86,7 +86,7 @@ fn reads_norwegian_written_with_another_countrys_braille_ascii() {
 	assert_eq!(read_with("no-no-g0.utb", "  *HEI *VERDEN, DETTE ER EN BOK.\r\n"), "Hei Verden, dette er en bok.\n");
 }
 
-/// Danish files are written in code page 850, so æ, ø and å are bytes Windows-1252 has other characters for.
+/// Danish files are written in code page 850, so æ, ø, and å are bytes Windows-1252 has other characters for.
 #[test]
 fn reads_danish_written_in_code_page_850() {
 	assert_eq!(

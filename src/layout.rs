@@ -103,7 +103,7 @@ impl Layout {
 				let wraps = after_dots
 					|| current.as_deref().is_some_and(ends_in_broken_word)
 					|| previous.is_some_and(|(_, length, _)| length + 1 + first_word > width);
-				// A paragraph's wrapped words go on further out, at the book's margin, so at the indent of its indented first line is the next paragraph. On a page laid out as a list, as an index, a recipe or a poem is, an item starts at the margin and goes on further in. Elsewhere, a line two cells further in goes on an item that runs over: it stays further in, or comes back out after a short line.
+				// A paragraph's wrapped words go on further out, at the book's margin, so at the indent of its indented first line is the next paragraph. On a page laid out as a list, as an index, a recipe, or a poem is, an item starts at the margin and goes on further in. Elsewhere, a line two cells further in goes on an item that runs over: it stays further in, or comes back out after a short line.
 				let wrapped_on = current.is_some()
 					&& wraps
 					&& previous.is_some_and(|(previous_indent, _, opened)| {
@@ -240,7 +240,7 @@ fn without_page_number_gap(line: &str) -> Option<String> {
 	})
 }
 
-/// Whether a page is laid out as a list rather than in paragraphs: an index, a recipe or a poem starts each item at the margin and runs it over further in, where a paragraph is indented and goes on at the margin. Such a page has a few items that end with room to spare and are followed by another at the margin, more of them than paragraphs that do and are followed by an indented one, and an item that runs over. A page that never indents a line, as DAISY Pipeline writes them, is in paragraphs.
+/// Whether a page is laid out as a list rather than in paragraphs: an index, a recipe, or a poem starts each item at the margin and runs it over further in, where a paragraph is indented and goes on at the margin. Such a page has a few items that end with room to spare and are followed by another at the margin, more of them than paragraphs that do and are followed by an indented one, and an item that runs over. A page that never indents a line, as DAISY Pipeline writes them, is in paragraphs.
 fn is_listed(lines: &[String], lengths: &[usize], width: usize, margin: usize) -> bool {
 	// a page's footnotes alone, a list of their own, don't make it one
 	const FEW_ITEMS: usize = 3;

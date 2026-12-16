@@ -12,7 +12,7 @@ type Described = (&'static str, Option<&'static str>, &'static [(&'static str, &
 
 static PACKED: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/liblouis-tables.bin"));
 
-// The build script writes `PACKED_INDEX`, each file's name and where its gzip member lies in `PACKED`, sorted by name, and `DESCRIBED`, each translation table's name, display name and metadata.
+// The build script writes `PACKED_INDEX`, each file's name and where its gzip member lies in `PACKED`, sorted by name, and `DESCRIBED`, each translation table's name, display name, and metadata.
 include!(concat!(env!("OUT_DIR"), "/liblouis-tables.rs"));
 
 static TABLES: LazyLock<Tables> = LazyLock::new(|| {
