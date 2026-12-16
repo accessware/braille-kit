@@ -4,13 +4,17 @@ version = "0.1.0"
 description = "liblouis tables, braille ASCII, and the reading of BRF, PEF, BES, and BARD braille files, without a braille translator."
 edition = "2024"
 rust-version = "1.94"
-license = "MIT"
+# The code is MIT. The liblouis tables it ships are LGPL 2.1 or later, and a few are LGPL 3 or later.
+license = "MIT AND LGPL-2.1-or-later AND LGPL-3.0-or-later"
 readme = "README.md"
 repository = "https://github.com/accessware/braille-kit"
 documentation = "https://docs.rs/braille-kit"
 keywords = ["braille", "liblouis", "brf", "pef", "bes"]
 categories = ["accessibility", "parser-implementations", "encoding"]
 exclude = [".github/", "liblouis/patches/", "prek.toml", "renovate.json", "rustfmt.toml"]
+
+[package.metadata.docs.rs]
+all-features = true
 
 [features]
 default = ["embedded-tables"]
