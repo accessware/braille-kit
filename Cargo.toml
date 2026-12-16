@@ -1,14 +1,14 @@
 [package]
 name = "braille-kit"
 version = "0.1.0"
-description = "liblouis tables, braille ASCII, and Braille Ready File and PEF reading, without a braille translator."
+description = "liblouis tables, braille ASCII, and the reading of BRF, PEF, BES and BARD braille files, without a braille translator."
 edition = "2024"
-rust-version = "1.89"
+rust-version = "1.94"
 license = "MIT"
 readme = "README.md"
 repository = "https://github.com/accessware/braille-kit"
 documentation = "https://docs.rs/braille-kit"
-keywords = ["braille", "liblouis", "brf", "pef", "accessibility"]
+keywords = ["braille", "liblouis", "brf", "pef", "bes"]
 categories = ["accessibility", "parser-implementations", "encoding"]
 exclude = [".github/", "liblouis/patches/", "prek.toml", "renovate.json", "rustfmt.toml"]
 
@@ -16,18 +16,26 @@ exclude = [".github/", "liblouis/patches/", "prek.toml", "renovate.json", "rustf
 default = ["embedded-tables"]
 # The liblouis tables in `liblouis/tables`, packed into the library, so that a program needs no tables installed.
 embedded-tables = ["dep:flate2"]
+# Japanese BES and BET files, read with MOMO's momors-braille-format.
+bes = ["dep:momors-braille-format"]
+# Braille books from NLS BARD: a braille package and its BRF volumes, in a zip or a folder.
+bard = ["dep:zip"]
 
 [dependencies]
 encoding_rs = "0.8.44"
 flate2 = { version = "1.1.11", optional = true }
+momors-braille-format = { version = "0.15.2", optional = true }
 roxmltree = "0.21.2"
 thiserror = "2.0.21"
+zip = { version = "9.9.0", optional = true, default-features = false, features = ["deflate"] }
 
 [build-dependencies]
 flate2 = { version = "1.1.11", optional = true }
 
 [dev-dependencies]
 # The tests back-translate braille, to check that a file was read in the right braille ASCII. The library itself has no translator.
+# The BES tests back-translate to kana, to compare with what Paperback shows.
+momors-braille = "0.14.7"
 louis-rs = { git = "https://github.com/liblouis/louis-rs", rev = "ded7d7019063f82416d21f6c7c1cd34913707352" }
 rstest = "0.29.1"
 

@@ -7,7 +7,8 @@ use crate::{Page, cell::BLANK};
 /// Dots 3 and 6, the hyphen, which a word broken across lines ends with.
 const HYPHEN: char = '\u{2824}';
 
-const NUMBER_SIGN: char = '\u{283c}';
+/// The number sign, dots 3456.
+pub(crate) const NUMBER_SIGN: char = '\u{283c}';
 
 /// A line indented this far is centered, as a heading is, rather than starting a paragraph.
 const CENTERED_INDENT: usize = 4;

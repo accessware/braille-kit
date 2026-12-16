@@ -1,6 +1,6 @@
 # braille-kit
 
-The parts of braille software that are not translation: the [liblouis](https://liblouis.io) tables and what they say about themselves, braille ASCII, and the reading of embossed braille from Braille Ready Files (BRF) and the Portable Embosser Format (PEF).
+The parts of braille software that are not translation: the [liblouis](https://liblouis.io) tables and what they say about themselves, braille ASCII, and the reading of embossed braille from Braille Ready Files (BRF), the Portable Embosser Format (PEF), and other braille files.
 
 The code comes from [Paperback](https://github.com/trypsynth/paperback)'s braille reader, so that other programs can use it too.
 
@@ -10,7 +10,7 @@ The code comes from [Paperback](https://github.com/trypsynth/paperback)'s braill
 cargo add braille-kit
 ```
 
-Requires Rust 1.89 or newer.
+Requires Rust 1.94 or newer.
 
 ## Tables
 
@@ -64,6 +64,25 @@ let pef = Pef::parse(&xml)?;
 Pages are rows of Unicode braille. `brf::read_likeliest` reads a BRF in the braille ASCII that it was most likely written in. To choose, it back-translates a sample of the file with a function that you give it.
 
 `layout::Layout` joins the rows of embossed pages back into paragraphs. It removes page numbers, running heads, guide dots, and box lines. It keeps where each page starts. It also finds contents entries, poems, and lists, which are laid out differently from paragraphs.
+
+## Japanese BES and BET files
+
+With the `bes` feature, `bes::read` reads BES and BET files, which Japanese libraries publish braille in. It uses MOMO's [momors-braille-format](https://crates.io/crates/momors-braille-format). Each line of these files says whether its paragraph ends there, and which lines are headings. So `bes::layout` joins the lines into paragraphs from what the file says, and does not guess.
+
+## BARD braille books
+
+With the `bard` feature, `bard::read_zip` and `bard::read_folder` read braille books from the NLS BARD service. A book is a set of BRF volumes and a braille package that lists them. The package also names the braille code, which older books give as EBAE:
+
+```rust
+let book = braille_kit::bard::read_zip(path)?;
+let table = tables.table_for_code(book.package.braille_code());
+```
+
+## Features
+
+- `embedded-tables`, on by default: the liblouis tables, packed into the library.
+- `bes`: Japanese BES and BET files.
+- `bard`: BARD braille books.
 
 ## License
 

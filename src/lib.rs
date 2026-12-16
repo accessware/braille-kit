@@ -1,4 +1,4 @@
-//! Braille without a braille translator: the liblouis tables and what they say about themselves, braille ASCII, and the reading of embossed braille from Braille Ready Files (BRF) and the Portable Embosser Format (PEF).
+//! Braille without a braille translator: the liblouis tables and what they say about themselves, braille ASCII, and the reading of embossed braille from Braille Ready Files (BRF), the Portable Embosser Format (PEF), Japanese BES and BET files (the `bes` feature), and BARD braille books (the `bard` feature).
 //!
 //! The crate does not translate. A program that translates or back-translates, with louis-rs or liblouis, gets its tables from [`Tables`], and gives this crate a function to back-translate with where it needs one, as [`brf::read_likeliest`] does.
 //!
@@ -21,6 +21,10 @@
 use std::{io, path::PathBuf};
 
 pub mod ascii;
+#[cfg(feature = "bard")]
+pub mod bard;
+#[cfg(feature = "bes")]
+pub mod bes;
 pub mod brf;
 pub mod cell;
 pub mod layout;
@@ -57,6 +61,26 @@ pub enum Error {
 	/// An XML document is not a PEF document.
 	#[error("not a PEF document")]
 	NotPef,
+	/// A zip has no braille package, so it is not a BARD braille book.
+	#[cfg(feature = "bard")]
+	#[error("the zip has no braille package")]
+	NotBard,
+	/// A braille package lists a volume that its book does not have, or one outside the book.
+	#[cfg(feature = "bard")]
+	#[error("the braille package lists {0:?}, which the book does not have")]
+	MissingVolume(String),
+	/// A volume is larger than any real one, as in a damaged or hostile zip.
+	#[cfg(feature = "bard")]
+	#[error("{0:?} is too large to be a braille volume")]
+	TooLarge(String),
+	/// A zip could not be read.
+	#[cfg(feature = "bard")]
+	#[error("could not read the zip")]
+	Zip(#[from] zip::result::ZipError),
+	/// A file is not a BES or BET file, or is damaged.
+	#[cfg(feature = "bes")]
+	#[error("not a BES or BET file")]
+	Bes(#[from] momors_braille_format::Error),
 }
 
 /// A result with this crate's [`Error`].
