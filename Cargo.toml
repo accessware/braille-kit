@@ -1,0 +1,53 @@
+[package]
+name = "braille-kit"
+version = "0.1.0"
+description = "liblouis tables, braille ASCII, and Braille Ready File and PEF reading, without a braille translator."
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/accessware/braille-kit"
+documentation = "https://docs.rs/braille-kit"
+keywords = ["braille", "liblouis", "brf", "pef", "accessibility"]
+categories = ["accessibility", "parser-implementations", "encoding"]
+exclude = [".github/", "liblouis/patches/", "prek.toml", "renovate.json", "rustfmt.toml"]
+
+[features]
+default = ["embedded-tables"]
+# The liblouis tables in `liblouis/tables`, packed into the library, so that a program needs no tables installed.
+embedded-tables = ["dep:flate2"]
+
+[dependencies]
+encoding_rs = "0.8.44"
+flate2 = { version = "1.1.11", optional = true }
+roxmltree = "0.21.2"
+thiserror = "2.0.21"
+
+[build-dependencies]
+flate2 = { version = "1.1.11", optional = true }
+
+[dev-dependencies]
+# The tests back-translate braille, to check that a file was read in the right braille ASCII. The library itself has no translator.
+louis-rs = { git = "https://github.com/liblouis/louis-rs", rev = "ded7d7019063f82416d21f6c7c1cd34913707352" }
+rstest = "0.29.1"
+
+# Both read the packed tables.
+[[test]]
+name = "brf"
+required-features = ["embedded-tables"]
+
+[[test]]
+name = "tables"
+required-features = ["embedded-tables"]
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+# The macros some dependencies use are between versions of syn.
+multiple_crate_versions = "allow"
+nursery = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
