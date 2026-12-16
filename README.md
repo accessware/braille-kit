@@ -1,6 +1,6 @@
 # braille-kit
 
-The parts of braille software that are not translation: the [liblouis](https://liblouis.io) tables and what they say about themselves, braille ASCII, and the reading of embossed braille from Braille Ready Files (BRF) and the Portable Embosser Format (PEF). No unsafe code, no C dependencies.
+The parts of braille software that are not translation: the [liblouis](https://liblouis.io) tables and what they say about themselves, braille ASCII, and the reading of embossed braille from Braille Ready Files (BRF) and the Portable Embosser Format (PEF).
 
 The code comes from [Paperback](https://github.com/trypsynth/paperback)'s braille reader, so that other programs can use it too.
 
