@@ -40,7 +40,7 @@ flate2 = { version = "1.1.11", optional = true }
 # The tests back-translate braille, to check that a file was read in the right braille ASCII. The library itself has no translator.
 # The BES tests back-translate to kana, to compare with what Paperback shows.
 momors-braille = "0.14.7"
-louis-rs = { git = "https://github.com/liblouis/louis-rs", rev = "ded7d7019063f82416d21f6c7c1cd34913707352" }
+louis-rs = "0.4.3"
 rstest = "0.29.1"
 
 # Both read the packed tables.
