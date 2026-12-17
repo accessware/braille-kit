@@ -13,7 +13,7 @@ pub(crate) const NUMBER_SIGN: char = '\u{283c}';
 /// A line indented this far is centered, as a heading is, rather than starting a paragraph.
 const CENTERED_INDENT: usize = 4;
 
-/// A first line repeated on this many pages is a running head.
+/// A centered first line repeated on this many pages is a running head.
 const RUNNING_HEAD_PAGES: usize = 3;
 
 /// The braille rejoined into paragraphs, and where in them each page begins.
@@ -42,7 +42,7 @@ impl Options {
 		Self { strip_running_heads: false, line_width: None }
 	}
 
-	/// Whether to leave out a running head, a first line that repeats on several pages. Kept, it is a paragraph of its own.
+	/// Whether to leave out a running head, a centered first line that repeats on several pages. Kept, it is a paragraph of its own.
 	#[must_use]
 	pub const fn strip_running_heads(mut self, strip: bool) -> Self {
 		self.strip_running_heads = strip;
@@ -435,10 +435,14 @@ fn is_separator(content: &str) -> bool {
 	content.chars().take_while(|&cell| cell == HYPHEN || cell == '\u{2812}').count() >= 6
 }
 
-/// First lines that repeat on enough pages to be a running head rather than text.
+/// Centered first lines that repeat on enough pages to be a running head rather than text. A line at the margin that opens several pages is text, as a speaker's name in a play is.
 fn running_heads(pages: &[Vec<String>]) -> Vec<String> {
 	let mut counts: HashMap<&str, usize> = HashMap::new();
-	for first in pages.iter().filter_map(|page| page.first()).filter(|line| !line.is_empty()) {
+	for first in pages
+		.iter()
+		.filter_map(|page| page.first())
+		.filter(|line| !line.is_empty() && indent_of(line) >= CENTERED_INDENT)
+	{
 		*counts.entry(first.as_str()).or_default() += 1;
 	}
 	counts.into_iter().filter(|&(_, count)| count >= RUNNING_HEAD_PAGES).map(|(line, _)| line.to_string()).collect()
@@ -748,9 +752,9 @@ mod tests {
 	fn drops_a_running_head_only_when_asked() {
 		let pages: &[&[&str]] = &[
 			&["  ,WE WANT TO IMBUE ? BOOK ) ! SAME"],
-			&["   ,H", "DEGREE ( LOVE & C>E ! ,=\"E ,PETS WE'VE"],
-			&["   ,H", "DESCRIB$ 5JOY$ \"?\\T _! L;G LIVES4 ,\"? A"],
-			&["   ,H", "J\\RNEY4"],
+			&["                ,H", "DEGREE ( LOVE & C>E ! ,=\"E ,PETS WE'VE"],
+			&["                ,H", "DESCRIB$ 5JOY$ \"?\\T _! L;G LIVES4 ,\"? A"],
+			&["                ,H", "J\\RNEY4"],
 		];
 		assert_eq!(
 			layout(pages, true).paragraphs,
@@ -770,6 +774,19 @@ mod tests {
 				cells(",H"),
 				cells("J\\RNEY4"),
 			]
+		);
+	}
+
+	#[test]
+	fn keeps_a_speakers_name_that_opens_several_pages() {
+		let pages: &[&[&str]] = &[
+			&["PROTHOE4", "  ,! GODS PROTECT Y1 _W HE>T6"],
+			&["PROTHOE4", "  ,CLOSE Y EYES & RE/ A MO;T4"],
+			&["PROTHOE4", "  ,I W /& BY Y SIDE4"],
+		];
+		assert_eq!(
+			layout(pages, true).paragraphs.iter().filter(|paragraph| **paragraph == cells("PROTHOE4")).count(),
+			3
 		);
 	}
 
