@@ -65,6 +65,10 @@ Pages are rows of Unicode braille. `brf::read_likeliest` reads a BRF in the brai
 
 `layout::Layout` joins the rows of embossed pages back into paragraphs. It removes page numbers, running heads, guide dots, and box lines. It keeps where each page starts. It also finds contents entries, poems, and lists, which are laid out differently from paragraphs.
 
+## English braille: EBAE or UEB
+
+A BRF or PEF doesn't say which braille code it's in. For English, `english::code_of` tells EBAE from UEB by the signs only one of them uses, such as EBAE's joined "to the" and UEB's round brackets. It returns `None` when the pages don't say clearly, as a short note doesn't. `EnglishCode::grade2_table` names the table to read the book with.
+
 ## Japanese BES and BET files
 
 With the `bes` feature, `bes::read` reads BES and BET files, which Japanese libraries publish braille in. It uses MOMO's [momors-braille-format](https://crates.io/crates/momors-braille-format). Each line of these files says whether its paragraph ends there, and which lines are headings. So `bes::layout` joins the lines into paragraphs from what the file says, and does not guess.

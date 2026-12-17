@@ -27,6 +27,7 @@ pub mod bard;
 pub mod bes;
 pub mod brf;
 pub mod cell;
+pub mod english;
 pub mod layout;
 pub mod pef;
 mod tables;
