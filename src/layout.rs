@@ -49,6 +49,8 @@ impl Layout {
 		let running_heads = if strip_running_heads { running_heads(&pages) } else { Vec::new() };
 		let mut layout = Self::default();
 		let mut current: Option<String> = None;
+		// The open paragraph's length in cells, kept as it grows: counting it again for each line is quadratic in a book with no paragraph breaks.
+		let mut current_cells = 0;
 		let mut waiting_pages = Vec::new();
 		let mut led_to_next = false;
 		// Whether the last paragraph was a contents entry, and whether the open one started right after one.
@@ -165,15 +167,19 @@ impl Layout {
 				}
 				let paragraph_index = layout.paragraphs.len();
 				let paragraph = current.get_or_insert_with(String::new);
-				if !paragraph.is_empty() && !ends_in_broken_word(paragraph) {
+				if paragraph.is_empty() {
+					current_cells = 0;
+				} else if !ends_in_broken_word(paragraph) {
 					paragraph.push(BLANK);
+					current_cells += 1;
 				}
-				let cell = paragraph.chars().count();
+				let cell = current_cells;
 				let opened = cell == 0;
 				for page in mem::take(&mut waiting_pages) {
 					layout.page_starts[page] = Some((paragraph_index, cell));
 				}
 				paragraph.push_str(&content);
+				current_cells += content.chars().count();
 				previous = Some((indent, lengths[page_index][line_index], opened));
 				if standalone || ends_entry {
 					layout.finish(&mut current);
@@ -735,6 +741,13 @@ mod tests {
 	fn marks_pages_without_text_where_the_next_text_starts() {
 		let layout = layout(&[&["  ,WE WANT TO IMBUE ? BOOK ) ! SAME"], &[], &["DEGREE4"], &[]], true);
 		assert_eq!(layout.page_starts, [Some((0, 0)), Some((0, 34)), Some((0, 34)), None]);
+	}
+
+	#[test]
+	fn counts_a_word_broken_across_pages_without_a_space() {
+		let layout = layout(&[&["  ,WE WANT TO IMBUE ? BOOK ) ! SAME DE-"], &["GREE ( LOVE4"], &["  ,NEXT4"]], true);
+		assert_eq!(layout.paragraphs[0], cells(",WE WANT TO IMBUE ? BOOK ) ! SAME DE-GREE ( LOVE4"));
+		assert_eq!(layout.page_starts, [Some((0, 0)), Some((0, 37)), Some((1, 0))]);
 	}
 
 	#[test]
