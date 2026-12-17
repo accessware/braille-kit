@@ -9,12 +9,12 @@ use crate::{
 
 /// A BRF's pages, as rows of Unicode braille, from its text.
 ///
-/// A page ends with a form feed, and an embosser's last one often leaves an empty page after it, which is dropped. Rows end with a line feed, a carriage return and a line feed, or, in older files, a carriage return alone.
+/// A page ends with a form feed, and an embosser's last one often leaves an empty page after it, which is dropped. Rows end with a line feed, a carriage return and a line feed, or, in older files, a carriage return alone. The file ends at a Ctrl+Z, if it has one: DOS programs ended files with one, and CP/M ones padded their last record with them.
 ///
 /// Each character is read with [`BrailleAscii::read`].
 #[must_use]
 pub fn pages(text: &str, braille_ascii: &BrailleAscii) -> Vec<Page> {
-	let characters: Vec<char> = text.chars().collect();
+	let characters: Vec<char> = text.chars().take_while(|&character| character != END_OF_FILE).collect();
 	let mut text = String::with_capacity(characters.len());
 	for (index, &character) in characters.iter().enumerate() {
 		match character {
@@ -29,6 +29,20 @@ pub fn pages(text: &str, braille_ascii: &BrailleAscii) -> Vec<Page> {
 		pages.pop();
 	}
 	pages
+}
+
+/// The end-of-file mark of DOS and CP/M, Ctrl+Z, which stands for nothing in braille ASCII.
+const END_OF_FILE: char = '\x1a';
+
+/// Whether `bytes` could be a BRF: text with no more than one control character in a hundred, other than the line ends, form feeds, and tabs a BRF has, up to a Ctrl+Z if it has one.
+///
+/// It tells a braille file from another program's file with the same extension, as programs other than braille translators have used `.brl`. Bytes outside ASCII are let through, as some countries' braille ASCII uses them, and so is Unicode braille.
+#[must_use]
+pub fn is_braille_ascii(bytes: &[u8]) -> bool {
+	let bytes = bytes.split(|&byte| char::from(byte) == END_OF_FILE).next().unwrap_or_default();
+	let controls =
+		bytes.iter().filter(|&&byte| byte < 0x20 && !matches!(byte, b'\t' | b'\n' | 0x0b | 0x0c | b'\r')).count();
+	!bytes.is_empty() && controls * 100 <= bytes.len()
 }
 
 /// A BRF's pages from its bytes, decoded with [`decode`].
@@ -180,6 +194,20 @@ mod tests {
 	fn reads_rows_ended_by_a_carriage_return_alone() {
 		let pages = read(b"A\rB\r", &BrailleAscii::north_american());
 		assert_eq!(pages, [vec!["⠁".to_owned(), "⠃".to_owned()]]);
+	}
+
+	#[test]
+	fn ends_the_file_at_a_ctrl_z() {
+		let pages = read(b"AB\r\n\x0c\x1a\x1a\x1aJUNK", &BrailleAscii::north_american());
+		assert_eq!(pages, [vec!["⠁⠃".to_owned()]]);
+	}
+
+	#[test]
+	fn tells_braille_ascii_from_another_programs_file() {
+		assert!(is_braille_ascii(b",! ,ORBIT ,R1D] #BJ\r\n\x0c\x1a\0\x01\x02"));
+		assert!(is_braille_ascii("⠓⠊".as_bytes()));
+		assert!(!is_braille_ascii(b"BRL\0\x01\x02\x03 v4 \x05\x06\x07\x08\x0e\x0f"));
+		assert!(!is_braille_ascii(b""));
 	}
 
 	#[test]
