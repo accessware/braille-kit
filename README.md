@@ -63,7 +63,7 @@ let pef = Pef::parse(&xml)?;
 
 Pages are rows of Unicode braille. `brf::read_likeliest` reads a BRF in the braille ASCII that it was most likely written in. To choose, it back-translates a sample of the file with a function that you give it. `brf::is_braille_ascii` tells a braille file from another program's file with the same extension, such as `.brl`.
 
-`layout::Layout` joins the rows of embossed pages back into paragraphs. It removes page numbers, running heads, guide dots, and box lines. It keeps where each page starts. It also finds contents entries, poems, and lists, which are laid out differently from paragraphs.
+`layout::Layout` joins the rows of embossed pages back into paragraphs. It removes page numbers, running heads, guide dots, and box lines. It keeps where each page starts. It also finds contents entries, poems, and lists, which are laid out differently from paragraphs. It measures the line width from the pages, or `Layout::with` takes it in `layout::Options`, as `Pef::line_width` gives it for a PEF.
 
 ## English braille: EBAE or UEB
 

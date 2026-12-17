@@ -108,6 +108,12 @@ impl Pef {
 	pub fn pages(&self) -> impl Iterator<Item = &Page> {
 		self.volumes.iter().flat_map(Volume::pages)
 	}
+
+	/// The cells a line holds, for [`crate::layout::Options::line_width`]: the widest section's, or `None` for a file with no sections.
+	#[must_use]
+	pub fn line_width(&self) -> Option<usize> {
+		self.volumes.iter().flat_map(|volume| &volume.sections).map(|section| section.format.cols as usize).max()
+	}
 }
 
 impl Volume {
@@ -165,6 +171,11 @@ mod tests {
 		assert_eq!(first.sections[1].format, Format { cols: 40, rows: 4, row_gap: 0, duplex: false });
 		let rows: Vec<&str> = pef.pages().flatten().map(String::as_str).collect();
 		assert_eq!(rows, ["⠁⠃", "⠉", "", "⠙", "⠑"]);
+	}
+
+	#[test]
+	fn gives_the_widest_sections_line_width() {
+		assert_eq!(Pef::parse(TWO_VOLUMES).unwrap().line_width(), Some(40));
 	}
 
 	#[test]

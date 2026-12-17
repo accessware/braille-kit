@@ -27,13 +27,49 @@ pub struct Layout {
 	pub headings: Vec<usize>,
 }
 
+/// How [`Layout::with`] reads embossed pages.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Options {
+	strip_running_heads: bool,
+	line_width: Option<usize>,
+}
+
+impl Options {
+	/// Running heads kept, and the line width measured from the pages.
+	#[must_use]
+	pub const fn new() -> Self {
+		Self { strip_running_heads: false, line_width: None }
+	}
+
+	/// Whether to leave out a running head, a first line that repeats on several pages. Kept, it is a paragraph of its own.
+	#[must_use]
+	pub const fn strip_running_heads(mut self, strip: bool) -> Self {
+		self.strip_running_heads = strip;
+		self
+	}
+
+	/// The cells a line holds, when the file says, as a PEF's `cols` does. Otherwise it is measured from the lines, and a file of a page or so, which may have no full line, is taken to hold 40.
+	#[must_use]
+	pub const fn line_width(mut self, cells: usize) -> Self {
+		self.line_width = Some(cells);
+		self
+	}
+}
+
 impl Layout {
+	/// The pages laid out with [`Options`] that leave out running heads when `strip_running_heads` is on, and measure the line width.
+	#[must_use]
+	pub fn of(pages: &[Page], strip_running_heads: bool) -> Self {
+		Self::with(pages, Options::new().strip_running_heads(strip_running_heads))
+	}
+
 	/// Embossed braille wraps paragraphs at the line length, marks a new paragraph by indenting it, centers headings, and breaks a word only at a hyphen it already has. Pages are padded with blank cells, and number themselves at the end of their first or last line.
 	///
-	/// A running head, a first line that repeats on several pages, is left out when `strip_running_heads` is on. Kept, it is a paragraph of its own.
+	/// [`Options`] say whether a running head is left out, and may give the line width.
 	#[must_use]
 	#[expect(clippy::too_many_lines, reason = "one pass over the lines, whose rules share its state")]
-	pub fn of(pages: &[Page], strip_running_heads: bool) -> Self {
+	pub fn with(pages: &[Page], options: Options) -> Self {
 		// Each line's length before its page number is taken off, as the transcriber left room for the number.
 		let lengths: Vec<Vec<usize>> = pages
 			.iter()
@@ -41,12 +77,12 @@ impl Layout {
 				page.iter().map(|line| line.replace(' ', "\u{2800}").trim_end_matches(BLANK).chars().count()).collect()
 			})
 			.collect();
-		let width = line_width(&lengths);
+		let width = options.line_width.unwrap_or_else(|| line_width(&lengths));
 		let pages: Vec<Vec<String>> = pages.iter().map(page_lines).collect();
 		let margin = left_margin(&pages);
 		let listed: Vec<bool> =
 			pages.iter().zip(&lengths).map(|(lines, lengths)| is_listed(lines, lengths, width, margin)).collect();
-		let running_heads = if strip_running_heads { running_heads(&pages) } else { Vec::new() };
+		let running_heads = if options.strip_running_heads { running_heads(&pages) } else { Vec::new() };
 		let mut layout = Self::default();
 		let mut current: Option<String> = None;
 		// The open paragraph's length in cells, kept as it grows: counting it again for each line is quadratic in a book with no paragraph breaks.
@@ -741,6 +777,26 @@ mod tests {
 	fn marks_pages_without_text_where_the_next_text_starts() {
 		let layout = layout(&[&["  ,WE WANT TO IMBUE ? BOOK ) ! SAME"], &[], &["DEGREE4"], &[]], true);
 		assert_eq!(layout.page_starts, [Some((0, 0)), Some((0, 34)), Some((0, 34)), None]);
+	}
+
+	#[test]
+	fn joins_lines_wrapped_at_a_width_it_is_given() {
+		let page: &[&str] = &[
+			"  ,WE WANT TO IMBUE ? BOOK ) !",
+			"SAME DEGREE ( LOVE & C>E ! ,=\"E",
+			",PETS WE'VE DESCRIB$ 5JOY$ \"?\\T",
+			"_! L;G LIVES4",
+		];
+		// Measured, a short file is taken to be 40 cells wide, so each line seems to stop early on purpose.
+		assert_eq!(layout(&[page], true).paragraphs.len(), 4);
+		let pages: Vec<Page> = vec![page.iter().map(|line| cells(line)).collect()];
+		let layout = Layout::with(&pages, Options::new().line_width(32));
+		assert_eq!(
+			layout.paragraphs,
+			[cells(
+				",WE WANT TO IMBUE ? BOOK ) ! SAME DEGREE ( LOVE & C>E ! ,=\"E ,PETS WE'VE DESCRIB$ 5JOY$ \"?\\T _! L;G LIVES4"
+			)]
+		);
 	}
 
 	#[test]
